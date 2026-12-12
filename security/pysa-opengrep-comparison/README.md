@@ -2,9 +2,18 @@
 
 **Better type information helped both precision and recall in this pilot.** On the original controls and FastAPI fixture, both tools found all labelled positive sites, but Pysa + Pyrefly reported fewer false positives. In a separate [method-dispatch control](#method-dispatch-follow-up), Pysa found two flows that OpenGrep missed when the receiver types had to be inferred. With explicit receiver annotations, both tools found both flows.
 
-## Results
+## Why the results differ
 
-These are counts of labelled sink sites, not vulnerabilities. Each tool gets the same single marker source and no-op recorder sink. No built-in vulnerability rules, custom propagation models, or sanitizer models are used. Reports are deduplicated by relative path and sink line.
+A taint analyzer tracks whether data from a **source** reaches a **sink**, often through several calls. It summarizes each function: which arguments can reach its return or a sink, and whether it can return data from a source. Receiver types help the analyzer pick the right summary for a call like `channel.relay(...)`.
+
+- **Fewer false positives:** When the source and sink are both visible in the caller, assuming that an unknown method passes taint from its argument to its return can create a spurious flow. Resolving the method can show that it actually discards the input.
+- **More true positives:** When the source or sink is *inside* the method, assuming argument-to-return propagation is not enough. Resolving the method gives the analyzer access to the summary that connects the two ends.
+
+The generic-call controls test both effects. The FastAPI case tests something different: whether a flow into one field of a returned object is incorrectly attributed to another field.
+
+## Results: propagation and field precision
+
+These are counts of labelled sink sites, not vulnerabilities. Each tool gets the same single marker source and no-op recorder sink. No built-in vulnerability rules, custom propagation models, or sanitizer models are used. For these cases, reports are deduplicated by relative path and sink line.
 
 | Cases | Analyzer | True positives | False positives | False negatives | True negatives |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -40,7 +49,7 @@ The original controls put both source and sink in the caller. The [follow-up](me
 | Explicit local annotations (`Recorder` and `Reader`) | 2/2 | 2/2 |
 | Erased by changing the helper return type to `Any` | 0/2 | 0/2 |
 
-A fallback that copies argument taint to a return value cannot reveal a sink inside an unknown method or a source returned by a method with no tainted inputs. The Pysa call graph names `Recorder.publish` and `Reader.read` in the inferred arm and marks them unresolved in the `Any` arm. OpenGrep's cross-file traces show the method boundaries in the explicit arm. This is a controlled demonstration of what call resolution buys, not a comparison of whole-application vulnerability recall.
+A fallback that copies argument taint to a return value cannot reveal a sink inside an unknown method or a source returned by a method with no tainted inputs. Pyrefly infers `T = Recorder` in `carry(Recorder())` and `T = Reader` in `carry(Reader())`, so Pysa's call graph names `Recorder.publish` and `Reader.read`. With `Any`, it marks both calls unresolved. OpenGrep's cross-file traces show the method boundaries once the same types are written explicitly. The experiment shows that both engines can trace these calls when given usable receiver types; it does not show that their taint analyses are otherwise equivalent.
 
 ## Reproduce
 
@@ -56,7 +65,7 @@ python run.py --fastapi-checkout /tmp/fastapi-template --output /tmp/taint-pilot
 python run_dispatch.py --output /tmp/taint-dispatch-results  # no FastAPI checkout needed
 ```
 
-The runner uses the pinned upstream commit whether or not it is checked out, skips migration files in both analyzers, and writes raw reports and a labelled `summary.json` to a new directory. The `# oracle:` comments identify each positive or negative case. [`results.json`](results.json) gives the observed outcomes by site.
+`run.py` uses the pinned upstream commit, skips migration files in both analyzers, and writes raw reports and a labelled `summary.json`. The `# oracle:` comments identify the positive and negative cases. [`results.json`](results.json) records the observed outcomes by site. `run_dispatch.py` writes raw reports and a separate summary of the two method flows under each type variant; [`dispatch-results.json`](dispatch-results.json) records that run. The dispatch runner matches the same logical flows even when Pysa and OpenGrep report them at different source locations.
 
 Pysa 0.10.0 logs a parse diagnostic for a Python 3.14 `except` clause in `app/api/deps.py`. Pyrefly's separate type check reported no errors, and Pysa still returned results for all labelled sites, which do not call into that module. Do not treat this run as a full-backend coverage check.
 

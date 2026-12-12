@@ -1,0 +1,23 @@
+{
+  "inferred": {
+    "pysa+pyrefly": [
+      "sink_in_method",
+      "source_in_method"
+    ],
+    "opengrep": []
+  },
+  "explicit": {
+    "pysa+pyrefly": [
+      "sink_in_method",
+      "source_in_method"
+    ],
+    "opengrep": [
+      "sink_in_method",
+      "source_in_method"
+    ]
+  },
+  "erased": {
+    "pysa+pyrefly": [],
+    "opengrep": []
+  }
+}
