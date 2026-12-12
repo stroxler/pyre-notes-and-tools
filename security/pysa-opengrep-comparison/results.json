@@ -1,0 +1,101 @@
+{
+  "typed": {
+    "pysa+pyrefly": {
+      "TP": [
+        "direct",
+        "same-file",
+        "cross-file",
+        "typed-pass",
+        "inferred-pass"
+      ],
+      "FP": [],
+      "FN": [],
+      "TN": [
+        "no-source",
+        "typed-drop",
+        "inferred-drop"
+      ]
+    },
+    "opengrep": {
+      "TP": [
+        "direct",
+        "same-file",
+        "cross-file",
+        "typed-pass",
+        "inferred-pass"
+      ],
+      "FP": [
+        "inferred-drop"
+      ],
+      "FN": [],
+      "TN": [
+        "no-source",
+        "typed-drop"
+      ]
+    }
+  },
+  "erased": {
+    "pysa+pyrefly": {
+      "TP": [
+        "direct",
+        "same-file",
+        "cross-file",
+        "typed-pass",
+        "inferred-pass"
+      ],
+      "FP": [
+        "inferred-drop"
+      ],
+      "FN": [],
+      "TN": [
+        "no-source",
+        "typed-drop"
+      ]
+    },
+    "opengrep": {
+      "TP": [
+        "direct",
+        "same-file",
+        "cross-file",
+        "typed-pass",
+        "inferred-pass"
+      ],
+      "FP": [
+        "inferred-drop"
+      ],
+      "FN": [],
+      "TN": [
+        "no-source",
+        "typed-drop"
+      ]
+    }
+  },
+  "fastapi": {
+    "pysa+pyrefly": {
+      "TP": [
+        "account-username",
+        "reset-username"
+      ],
+      "FP": [],
+      "FN": [],
+      "TN": [
+        "account-recipient",
+        "reset-template-value",
+        "test-recipient"
+      ]
+    },
+    "opengrep": {
+      "TP": [
+        "account-username",
+        "reset-username"
+      ],
+      "FP": [
+        "account-recipient",
+        "reset-template-value",
+        "test-recipient"
+      ],
+      "FN": [],
+      "TN": []
+    }
+  }
+}

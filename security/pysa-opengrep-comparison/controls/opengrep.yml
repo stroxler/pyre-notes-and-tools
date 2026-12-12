@@ -1,0 +1,16 @@
+rules:
+  - id: demo-marker
+    message: Demo marker reaches the recorder
+    languages: [python]
+    severity: WARNING
+    mode: taint
+    options:
+      taint_interfile: true
+    pattern-sources:
+      - pattern: signals.sample()
+        exact: true
+    pattern-sinks:
+      - patterns:
+          - pattern: signals.record($VALUE)
+          - focus-metavariable: $VALUE
+        exact: true
