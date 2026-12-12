@@ -1,0 +1,4 @@
+fb-sapp==0.5.9
+PyYAML==6.0.4
+pyre-check==0.10.0
+pyrefly==1.5.3
