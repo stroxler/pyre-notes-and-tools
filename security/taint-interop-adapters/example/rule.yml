@@ -1,0 +1,14 @@
+rules:
+  - id: synthetic-marker
+    languages: [python]
+    message: Synthetic marker reaches the recorder
+    severity: WARNING
+    mode: taint
+    pattern-sources:
+      - pattern: markers.sample()
+        exact: true
+    pattern-sinks:
+      - patterns:
+          - pattern: markers.record($VALUE)
+          - focus-metavariable: $VALUE
+        exact: true
